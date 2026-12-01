@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
+import type { TranslationBundle } from '../i18n/translations';
 
 interface SrtRawViewerProps {
+  t: TranslationBundle;
   enSrt: string;
   esSrt: string;
   enFilename: string;
@@ -11,6 +13,7 @@ interface SrtRawViewerProps {
 }
 
 export function SrtRawViewer({
+  t,
   enSrt,
   esSrt,
   enFilename,
@@ -34,11 +37,9 @@ export function SrtRawViewer({
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Archivos SRT generados
+          {t.raw.title}
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Formato SubRip estándar en UTF-8 con saltos de línea CRLF compatibles con FFmpeg en Windows.
-        </p>
+        <p className="mt-1 text-sm text-slate-600">{t.raw.subtitle}</p>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
@@ -46,14 +47,14 @@ export function SrtRawViewer({
           {
             key: 'en' as const,
             title: enFilename,
-            subtitle: 'Inglés (eng)',
+            subtitle: t.raw.enSubtitle,
             content: enSrt,
             onDownload: onDownloadEn,
           },
           {
             key: 'es' as const,
             title: esFilename,
-            subtitle: 'Español de España (spa)',
+            subtitle: t.raw.esSubtitle,
             content: esSrt,
             onDownload: onDownloadEs,
           },
@@ -68,7 +69,7 @@ export function SrtRawViewer({
                   {pane.title}
                 </h2>
                 <p className="text-xs text-slate-500 tabular-nums">
-                  {pane.subtitle} · {pane.content.split(/\r?\n/).length} líneas · UTF-8
+                  {pane.subtitle} · {pane.content.split(/\r?\n/).length} {t.raw.linesUnit} · UTF-8
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -80,12 +81,12 @@ export function SrtRawViewer({
                   {copied === pane.key ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
-                      <span>Copiado</span>
+                      <span>{t.raw.copied}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Copiar</span>
+                      <span>{t.raw.copy}</span>
                     </>
                   )}
                 </button>
@@ -95,7 +96,7 @@ export function SrtRawViewer({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Descargar</span>
+                  <span>{t.raw.download}</span>
                 </button>
               </div>
             </div>

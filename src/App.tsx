@@ -7,6 +7,7 @@ import { SrtRawViewer } from './components/SrtRawViewer';
 import { SubtitleEditor } from './components/SubtitleEditor';
 import { TopBar, type WorkspaceTab } from './components/TopBar';
 import { EPISODE_38X03_OVERRIDES } from './data/esEsOverrides';
+import { TRANSLATIONS, type Locale } from './i18n/translations';
 import {
   buildBilingualCues,
   formatSecondsShort,
@@ -20,6 +21,17 @@ import {
 
 const DEFAULT_EN_ASSET = '/assets/aistudio/38x03transcripcion-en_64dbccf0.txt';
 const DEFAULT_ES_ASSET = '/assets/aistudio/38x03transcripcion-es_9a1f6bdd.txt';
+const LOCALE_STORAGE_KEY = 'substudio_locale';
+
+function getInitialLocale(): Locale {
+  try {
+    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (saved === 'es-ES' || saved === 'en-GB') return saved;
+  } catch {
+    // Ignore storage restriction
+  }
+  return 'es-ES';
+}
 
 function downloadTextFile(filename: string, content: string, mime = 'text/plain;charset=utf-8') {
   const blob = new Blob([content], { type: mime });
@@ -39,6 +51,9 @@ type ManualEditsMap = Record<
 >;
 
 export default function App() {
+  const [locale, setLocale] = useState<Locale>(getInitialLocale);
+  const t = TRANSLATIONS[locale];
+
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('editor');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -72,6 +87,16 @@ export default function App() {
   const [importOpen, setImportOpen] = useState(false);
   const [downloadedFeedback, setDownloadedFeedback] = useState(false);
 
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = t.documentTitle;
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    } catch {
+      // Ignore storage restriction
+    }
+  }, [locale, t.documentTitle]);
+
   const loadDefaultTranscripts = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -81,7 +106,7 @@ export default function App() {
         fetch(DEFAULT_ES_ASSET),
       ]);
       if (!enRes.ok || !esRes.ok) {
-        throw new Error('No se pudieron cargar las transcripciones adjuntas.');
+        throw new Error('fetch_failed');
       }
       const [enText, esText] = await Promise.all([enRes.text(), esRes.text()]);
       setEnRaw(enText);
@@ -90,7 +115,7 @@ export default function App() {
       setProjectLabel('38.03.mp4 (38x03)');
       setManualEdits({});
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al leer los archivos.');
+      setError(err instanceof Error && err.message === 'fetch_failed' ? 'fetch' : 'generic');
     } finally {
       setLoading(false);
     }
@@ -165,13 +190,14 @@ export default function App() {
   }, [handleDownloadEn, handleDownloadEs]);
 
   const handleDownloadPs1 = useCallback(() => {
-    const script = generatePowerShellScript(psOptions);
-    downloadTextFile('incrustar_subtitulos.ps1', script, 'text/plain;charset=utf-8');
-  }, [psOptions]);
+    const script = generatePowerShellScript(psOptions, locale);
+    downloadTextFile(t.sidebar.ps1Filename, script, 'text/plain;charset=utf-8');
+  }, [psOptions, locale, t.sidebar.ps1Filename]);
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <TopBar
+        t={t}
         activeTab={activeTab}
         onSelectTab={setActiveTab}
         onDownloadBoth={handleDownloadBoth}
@@ -180,6 +206,9 @@ export default function App() {
 
       <div className="flex-1 flex flex-col lg:flex-row min-h-0">
         <Sidebar
+          t={t}
+          locale={locale}
+          onChangeLocale={setLocale}
           projectLabel={projectLabel}
           rawEntryCount={Math.max(enEntries.length, esEntries.length)}
           cueCount={cues.length}
@@ -210,23 +239,25 @@ export default function App() {
           ) : error ? (
             <div className="bg-white border border-red-200 rounded-xl p-6 max-w-xl">
               <h2 className="text-base font-semibold text-red-900">
-                No se pudieron cargar las transcripciones
+                {t.app.loadErrorTitle}
               </h2>
-              <p className="mt-1 text-sm text-red-700">{error}</p>
+              <p className="mt-1 text-sm text-red-700">
+                {error === 'fetch' ? t.app.loadErrorFetch : t.app.loadErrorFallback}
+              </p>
               <div className="mt-4 flex items-center gap-3">
                 <button
                   type="button"
                   onClick={() => void loadDefaultTranscripts()}
                   className="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg"
                 >
-                  Reintentar
+                  {t.app.retry}
                 </button>
                 <button
                   type="button"
                   onClick={() => setImportOpen(true)}
                   className="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg"
                 >
-                  Importar manualmente
+                  {t.app.manualImport}
                 </button>
               </div>
             </div>
@@ -234,6 +265,7 @@ export default function App() {
             <>
               {activeTab === 'editor' && (
                 <SubtitleEditor
+                  t={t}
                   cues={cues}
                   maxCharsPerLine={options.maxCharsPerLine}
                   onUpdateCue={handleUpdateCue}
@@ -241,11 +273,12 @@ export default function App() {
               )}
 
               {activeTab === 'preview' && (
-                <PreviewPlayer cues={cues} videoLabel={psOptions.inputVideo} />
+                <PreviewPlayer t={t} cues={cues} videoLabel={psOptions.inputVideo} />
               )}
 
               {activeTab === 'raw' && (
                 <SrtRawViewer
+                  t={t}
                   enSrt={enSrt}
                   esSrt={esSrt}
                   enFilename={psOptions.enSrtName}
@@ -257,6 +290,8 @@ export default function App() {
 
               {activeTab === 'powershell' && (
                 <PowerShellPanel
+                  t={t}
+                  locale={locale}
                   options={psOptions}
                   onChange={setPsOptions}
                   onDownloadPs1={handleDownloadPs1}
@@ -268,6 +303,7 @@ export default function App() {
       </div>
 
       <ImportModal
+        t={t}
         isOpen={importOpen}
         onClose={() => setImportOpen(false)}
         initialEn={enRaw}

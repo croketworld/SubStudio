@@ -429,7 +429,16 @@ export function buildBilingualCues(
   return cues;
 }
 
-export function diagnoseCue(cue: SubtitleCue, maxCharsPerLine: number): CueDiagnostics {
+export function diagnoseCue(
+  cue: SubtitleCue,
+  maxCharsPerLine: number,
+  labels?: {
+    fastReading: string;
+    moreThanTwoLines: string;
+    longLine: (limit: number) => string;
+    shortDuration: string;
+  }
+): CueDiagnostics {
   const durationSec = Math.max(0.1, (cue.endMs - cue.startMs) / 1000);
   const enFlat = cue.enText.replace(/\n/g, ' ').trim();
   const esFlat = cue.esText.replace(/\n/g, ' ').trim();
@@ -441,18 +450,25 @@ export function diagnoseCue(cue: SubtitleCue, maxCharsPerLine: number): CueDiagn
   const enMaxLine = Math.max(...enLines.map((l) => l.length), 0);
   const esMaxLine = Math.max(...esLines.map((l) => l.length), 0);
 
+  const l = labels ?? {
+    fastReading: 'Lectura rápida (>24 car./s)',
+    moreThanTwoLines: 'Más de 2 líneas',
+    longLine: (limit: number) => `Línea larga (>${limit} car.)`,
+    shortDuration: 'Duración muy corta (<0.9 s)',
+  };
+
   const warnings: string[] = [];
   if (enCps > 24 || esCps > 24) {
-    warnings.push('Lectura rápida (>24 car./s)');
+    warnings.push(l.fastReading);
   }
   if (enLines.length > 2 || esLines.length > 2) {
-    warnings.push('Más de 2 líneas');
+    warnings.push(l.moreThanTwoLines);
   }
   if (enMaxLine > maxCharsPerLine + 4 || esMaxLine > maxCharsPerLine + 4) {
-    warnings.push(`Línea larga (>${maxCharsPerLine + 4} car.)`);
+    warnings.push(l.longLine(maxCharsPerLine + 4));
   }
   if (durationSec < 0.9) {
-    warnings.push('Duración muy corta (<0.9s)');
+    warnings.push(l.shortDuration);
   }
 
   return { enCps, esCps, enMaxLine, esMaxLine, durationSec, warnings };
@@ -474,7 +490,10 @@ export function serializeToSrt(cues: SubtitleCue[], lang: 'en' | 'es'): string {
   return blocks.join('\r\n\r\n') + '\r\n';
 }
 
-export function generatePowerShellScript(opts: PowerShellOptions): string {
+export function generatePowerShellScript(
+  opts: PowerShellOptions,
+  locale: 'es-ES' | 'en-GB' = 'es-ES'
+): string {
   const ffmpeg = opts.ffmpegPath.trim() || 'C:\\Program Files\\ffmpeg\\bin\\ffmpeg.exe';
   const input = opts.inputVideo.trim() || '38.03.mp4';
   const enSrt = opts.enSrtName.trim() || '38.03.en.srt';
@@ -482,15 +501,26 @@ export function generatePowerShellScript(opts: PowerShellOptions): string {
   const enOut = opts.enOutputVideo.trim() || '38.03.en.mp4';
   const esOut = opts.esOutputVideo.trim() || '38.03.es-ES.mp4';
 
+  const isEn = locale === 'en-GB';
+
   const cdLine = opts.workDir.trim()
     ? `Set-Location -LiteralPath "${opts.workDir.trim()}"\r\n\r\n`
-    : '# Ejecuta este script desde la carpeta donde estan 38.03.mp4 y los archivos .srt\r\n\r\n';
+    : isEn
+      ? `# Run this script from the folder containing ${input} and both .srt files\r\n\r\n`
+      : `# Ejecuta este script desde la carpeta donde estan ${input} y los archivos .srt\r\n\r\n`;
 
   if (opts.embedMode === 'softsub') {
+    const c1 = isEn
+      ? '# 1) Generate MP4 with embedded English softsub track (no re-encoding)'
+      : '# 1) Generar MP4 con subtitulos en ingles incrustados como pista seleccionable (sin recodificar)';
+    const c2 = isEn
+      ? '# 2) Generate MP4 with embedded Spanish (Spain) softsub track (no re-encoding)'
+      : '# 2) Generar MP4 con subtitulos en espanol de Espana incrustados como pista seleccionable (sin recodificar)';
+
     return `${cdLine}$ffmpeg = "${ffmpeg}"
 $video  = "${input}"
 
-# 1) Generar MP4 con subtitulos en ingles incrustados como pista seleccionable (sin recodificar)
+${c1}
 & $ffmpeg -y -i $video -sub_charenc UTF-8 -i "${enSrt}" \`
   -map 0:v -map 0:a? -map 1:0 \`
   -c:v copy -c:a copy -c:s mov_text \`
@@ -498,7 +528,7 @@ $video  = "${input}"
   -disposition:s:0 default \`
   "${enOut}"
 
-# 2) Generar MP4 con subtitulos en espanol de Espana incrustados como pista seleccionable (sin recodificar)
+${c2}
 & $ffmpeg -y -i $video -sub_charenc UTF-8 -i "${esSrt}" \`
   -map 0:v -map 0:a? -map 1:0 \`
   -c:v copy -c:a copy -c:s mov_text \`
@@ -510,17 +540,24 @@ $video  = "${input}"
 
   // Hardsub mode (burned into video image)
   const style = `FontName=Arial,FontSize=${opts.fontSize},PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=1.5,Shadow=0.5,MarginV=24`;
+  const c1 = isEn
+    ? '# 1) Generate MP4 with burned-in English subtitles (always visible)'
+    : '# 1) Generar MP4 con subtitulos en ingles quemados en la imagen (siempre visibles)';
+  const c2 = isEn
+    ? '# 2) Generate MP4 with burned-in Spanish (Spain) subtitles (always visible)'
+    : '# 2) Generar MP4 con subtitulos en espanol de Espana quemados en la imagen (siempre visibles)';
+
   return `${cdLine}$ffmpeg = "${ffmpeg}"
 $video  = "${input}"
 
-# 1) Generar MP4 con subtitulos en ingles quemados en la imagen (siempre visibles)
+${c1}
 & $ffmpeg -y -i $video \`
   -vf "subtitles='${enSrt}':charenc=UTF-8:force_style='${style}'" \`
   -c:v libx264 -crf 18 -preset medium -c:a copy \`
   -metadata language=eng \`
   "${enOut}"
 
-# 2) Generar MP4 con subtitulos en espanol de Espana quemados en la imagen (siempre visibles)
+${c2}
 & $ffmpeg -y -i $video \`
   -vf "subtitles='${esSrt}':charenc=UTF-8:force_style='${style}'" \`
   -c:v libx264 -crf 18 -preset medium -c:a copy \`

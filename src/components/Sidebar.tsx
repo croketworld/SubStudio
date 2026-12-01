@@ -1,7 +1,11 @@
 import { Download, RotateCcw, Upload } from 'lucide-react';
+import type { Locale, TranslationBundle } from '../i18n/translations';
 import type { GenerationOptions } from '../utils/srtEngine';
 
 interface SidebarProps {
+  t: TranslationBundle;
+  locale: Locale;
+  onChangeLocale: (locale: Locale) => void;
   projectLabel: string;
   rawEntryCount: number;
   cueCount: number;
@@ -19,6 +23,9 @@ interface SidebarProps {
 }
 
 export function Sidebar({
+  t,
+  locale,
+  onChangeLocale,
   projectLabel,
   rawEntryCount,
   cueCount,
@@ -40,16 +47,47 @@ export function Sidebar({
 
   return (
     <aside className="w-full lg:w-72 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col">
-      <div className="p-5 border-b border-slate-200">
-        <p className="text-sm font-semibold text-slate-900 truncate">{projectLabel}</p>
-        <p className="mt-1 text-xs text-slate-500 tabular-nums">
-          {rawEntryCount} marcas YouTube · {cueCount} bloques SRT · {totalDurationLabel}
-        </p>
+      <div className="p-5 border-b border-slate-200 space-y-3">
+        <div>
+          <p className="text-sm font-semibold text-slate-900 truncate">{projectLabel}</p>
+          <p className="mt-1 text-xs text-slate-500 tabular-nums">
+            {rawEntryCount} {t.sidebar.youtubeMarks} · {cueCount} {t.sidebar.srtBlocks} · {totalDurationLabel}
+          </p>
+        </div>
+
+        <div
+          role="group"
+          aria-label={t.sidebar.languageLabel}
+          className="grid grid-cols-2 p-1 bg-slate-100 rounded-lg"
+        >
+          {(
+            [
+              { id: 'es-ES', label: 'Español (ES)' },
+              { id: 'en-GB', label: 'English (UK)' },
+            ] as Array<{ id: Locale; label: string }>
+          ).map((item) => {
+            const active = locale === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onChangeLocale(item.id)}
+                className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                  active
+                    ? 'bg-white text-slate-900 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="p-5 space-y-6 flex-1 overflow-y-auto">
         <section className="space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900">Ajustes de generación</h2>
+          <h2 className="text-sm font-semibold text-slate-900">{t.sidebar.settingsTitle}</h2>
 
           <label className="flex items-start gap-3 cursor-pointer">
             <input
@@ -60,10 +98,10 @@ export function Sidebar({
             />
             <span className="text-sm leading-snug text-slate-700">
               <span className="font-medium text-slate-900 block">
-                Adaptación es-ES y corrección ASR
+                {t.sidebar.correctionsTitle}
               </span>
               <span className="text-xs text-slate-500 block mt-0.5">
-                Corrige «vosotros», cacahuetes, mechero, Badulaque, Apu y Marge.
+                {t.sidebar.correctionsDesc}
               </span>
             </span>
           </label>
@@ -77,10 +115,10 @@ export function Sidebar({
             />
             <span className="text-sm leading-snug text-slate-700">
               <span className="font-medium text-slate-900 block">
-                División inteligente (máx. 2 líneas)
+                {t.sidebar.smartSplitTitle}
               </span>
               <span className="text-xs text-slate-500 block mt-0.5">
-                Reparte bloques largos de YouTube en subtítulos cómodos de leer.
+                {t.sidebar.smartSplitDesc}
               </span>
             </span>
           </label>
@@ -88,7 +126,7 @@ export function Sidebar({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="max-chars" className="font-medium text-slate-700">
-                Caracteres por línea
+                {t.sidebar.charsPerLine}
               </label>
               <span className="font-mono tabular-nums text-slate-900">
                 {options.maxCharsPerLine}
@@ -109,7 +147,7 @@ export function Sidebar({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="max-duration" className="font-medium text-slate-700">
-                Duración máx. por bloque
+                {t.sidebar.maxDuration}
               </label>
               <span className="font-mono tabular-nums text-slate-900">
                 {options.maxCueDurationSec.toFixed(1)} s
@@ -130,7 +168,7 @@ export function Sidebar({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="offset-ms" className="font-medium text-slate-700">
-                Desfase global
+                {t.sidebar.globalOffset}
               </label>
               <span className="font-mono tabular-nums text-slate-900">
                 {options.offsetMs > 0 ? `+${options.offsetMs}` : options.offsetMs} ms
@@ -161,7 +199,7 @@ export function Sidebar({
         <hr className="border-slate-200" />
 
         <section className="space-y-2.5">
-          <h2 className="text-sm font-semibold text-slate-900">Exportar archivos</h2>
+          <h2 className="text-sm font-semibold text-slate-900">{t.sidebar.exportTitle}</h2>
 
           <button
             type="button"
@@ -186,7 +224,7 @@ export function Sidebar({
             onClick={onDownloadPs1}
             className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
           >
-            <span className="font-mono text-xs truncate">incrustar_subtitulos.ps1</span>
+            <span className="font-mono text-xs truncate">{t.sidebar.ps1Filename}</span>
             <Download className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
           </button>
         </section>
@@ -200,7 +238,7 @@ export function Sidebar({
             className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors whitespace-nowrap"
           >
             <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Importar transcripciones</span>
+            <span>{t.sidebar.importButton}</span>
           </button>
 
           {hasCustomEdits && (
@@ -210,7 +248,7 @@ export function Sidebar({
               className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 text-sm font-medium text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Deshacer ediciones manuales</span>
+              <span>{t.sidebar.resetEditsButton}</span>
             </button>
           )}
         </section>

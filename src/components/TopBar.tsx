@@ -1,27 +1,30 @@
 import { Download } from 'lucide-react';
+import type { TranslationBundle } from '../i18n/translations';
 
 export type WorkspaceTab = 'editor' | 'preview' | 'raw' | 'powershell';
 
 interface TopBarProps {
+  t: TranslationBundle;
   activeTab: WorkspaceTab;
   onSelectTab: (tab: WorkspaceTab) => void;
   onDownloadBoth: () => void;
   downloadedFeedback: boolean;
 }
 
-const NAV_ITEMS: Array<{ id: WorkspaceTab; label: string }> = [
-  { id: 'editor', label: 'Editor' },
-  { id: 'preview', label: 'Vista previa' },
-  { id: 'raw', label: 'Archivos SRT' },
-  { id: 'powershell', label: 'PowerShell FFmpeg' },
-];
-
 export function TopBar({
+  t,
   activeTab,
   onSelectTab,
   onDownloadBoth,
   downloadedFeedback,
 }: TopBarProps) {
+  const navItems: Array<{ id: WorkspaceTab; label: string }> = [
+    { id: 'editor', label: t.nav.editor },
+    { id: 'preview', label: t.nav.preview },
+    { id: 'raw', label: t.nav.raw },
+    { id: 'powershell', label: t.nav.powershell },
+  ];
+
   return (
     <header className="sticky top-0 z-30 h-14 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-8">
       <button
@@ -33,10 +36,10 @@ export function TopBar({
       </button>
 
       <nav
-        aria-label="Secciones principales"
+        aria-label={t.nav.ariaLabel}
         className="flex items-center gap-5 lg:gap-7 overflow-x-auto"
       >
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const isActive = activeTab === item.id;
           return (
             <button
@@ -68,7 +71,7 @@ export function TopBar({
           className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
         >
           <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{downloadedFeedback ? 'SRT descargados' : 'Descargar ambos SRT'}</span>
+          <span>{downloadedFeedback ? t.nav.downloadedFeedback : t.nav.downloadBoth}</span>
         </button>
       </div>
     </header>

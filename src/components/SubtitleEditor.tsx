@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Search } from 'lucide-react';
+import type { TranslationBundle } from '../i18n/translations';
 import {
   diagnoseCue,
   formatSrtTime,
@@ -8,6 +9,7 @@ import {
 } from '../utils/srtEngine';
 
 interface SubtitleEditorProps {
+  t: TranslationBundle;
   cues: SubtitleCue[];
   maxCharsPerLine: number;
   onUpdateCue: (
@@ -19,6 +21,7 @@ interface SubtitleEditorProps {
 type FilterMode = 'all' | 'warnings' | 'edited';
 
 export function SubtitleEditor({
+  t,
   cues,
   maxCharsPerLine,
   onUpdateCue,
@@ -34,9 +37,9 @@ export function SubtitleEditor({
   const enriched = useMemo(() => {
     return cues.map((cue) => ({
       cue,
-      diag: diagnoseCue(cue, maxCharsPerLine),
+      diag: diagnoseCue(cue, maxCharsPerLine, t.diagnostics),
     }));
-  }, [cues, maxCharsPerLine]);
+  }, [cues, maxCharsPerLine, t.diagnostics]);
 
   const stats = useMemo(() => {
     if (enriched.length === 0) {
@@ -86,24 +89,26 @@ export function SubtitleEditor({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Editor bilingüe de subtítulos
+            {t.editor.title}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Edita textos o marcas de tiempo directamente; los archivos SRT se actualizan al instante.
-          </p>
+          <p className="mt-1 text-sm text-slate-600">{t.editor.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 tabular-nums">
           <span>
-            <strong className="font-semibold text-slate-900">{cues.length}</strong> subtítulos
+            <strong className="font-semibold text-slate-900">{cues.length}</strong>{' '}
+            {t.editor.subtitlesCount}
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            Velocidad media <strong className="font-semibold text-slate-900">{stats.avgCps}</strong> car./s
+            {t.editor.avgSpeed}{' '}
+            <strong className="font-semibold text-slate-900">{stats.avgCps}</strong>{' '}
+            {t.editor.cpsUnit}
           </span>
           <span aria-hidden="true">·</span>
           <span>
-            <strong className="font-semibold text-slate-900">{stats.warningCount}</strong> avisos de lectura
+            <strong className="font-semibold text-slate-900">{stats.warningCount}</strong>{' '}
+            {t.editor.readingWarnings}
           </span>
         </div>
       </div>
@@ -118,21 +123,21 @@ export function SubtitleEditor({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar texto en inglés, español o marca (ej. 13:25)..."
+            placeholder={t.editor.searchPlaceholder}
             className="w-full pl-9 pr-3 py-2 text-sm text-slate-900 bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
           />
         </div>
 
         <div
           role="group"
-          aria-label="Filtrar subtítulos"
+          aria-label={t.editor.filterAriaLabel}
           className="inline-flex items-center p-1 bg-slate-100 rounded-lg self-start md:self-auto"
         >
           {(
             [
-              { id: 'all', label: `Todos (${cues.length})` },
-              { id: 'warnings', label: `Con avisos (${stats.warningCount})` },
-              { id: 'edited', label: `Editados (${stats.editedCount})` },
+              { id: 'all', label: `${t.editor.filterAll} (${cues.length})` },
+              { id: 'warnings', label: `${t.editor.filterWarnings} (${stats.warningCount})` },
+              { id: 'edited', label: `${t.editor.filterEdited} (${stats.editedCount})` },
             ] as Array<{ id: FilterMode; label: string }>
           ).map((tab) => {
             const active = filter === tab.id;
@@ -156,12 +161,8 @@ export function SubtitleEditor({
 
       {filtered.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
-          <p className="text-sm font-medium text-slate-900">
-            No hay subtítulos que coincidan con el filtro actual.
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Prueba a limpiar la búsqueda o selecciona «Todos».
-          </p>
+          <p className="text-sm font-medium text-slate-900">{t.editor.emptyTitle}</p>
+          <p className="mt-1 text-xs text-slate-500">{t.editor.emptyDesc}</p>
           <button
             type="button"
             onClick={() => {
@@ -170,7 +171,7 @@ export function SubtitleEditor({
             }}
             className="mt-4 px-4 py-2 text-sm font-medium text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
           >
-            Mostrar todos los subtítulos
+            {t.editor.showAllButton}
           </button>
         </div>
       ) : (
@@ -179,11 +180,11 @@ export function SubtitleEditor({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                  <th className="py-3 pl-4 pr-2 w-12">#</th>
-                  <th className="py-3 px-3 w-44">Tiempo SRT</th>
-                  <th className="py-3 px-3 min-w-[260px]">Inglés (en)</th>
-                  <th className="py-3 px-3 min-w-[260px]">Español de España (es-ES)</th>
-                  <th className="py-3 pl-3 pr-4 w-36 text-right">Lectura</th>
+                  <th className="py-3 pl-4 pr-2 w-12">{t.editor.colIndex}</th>
+                  <th className="py-3 px-3 w-44">{t.editor.colTime}</th>
+                  <th className="py-3 px-3 min-w-[260px]">{t.editor.colEn}</th>
+                  <th className="py-3 px-3 min-w-[260px]">{t.editor.colEs}</th>
+                  <th className="py-3 pl-3 pr-4 w-36 text-right">{t.editor.colReading}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -233,7 +234,7 @@ export function SubtitleEditor({
                                   value: formatSrtTime(cue.startMs),
                                 })
                               }
-                              title="Editar tiempo de inicio"
+                              title={t.editor.editStartTitle}
                               className="block text-left text-slate-800 hover:text-blue-600 focus-visible:outline-none focus-visible:underline"
                             >
                               {formatSrtTime(cue.startMs)}
@@ -265,7 +266,7 @@ export function SubtitleEditor({
                                   value: formatSrtTime(cue.endMs),
                                 })
                               }
-                              title="Editar tiempo de fin"
+                              title={t.editor.editEndTitle}
                               className="block text-left text-slate-500 hover:text-blue-600 focus-visible:outline-none focus-visible:underline"
                             >
                               {formatSrtTime(cue.endMs)}
@@ -282,7 +283,7 @@ export function SubtitleEditor({
                         <textarea
                           rows={Math.max(2, cue.enText.split('\n').length)}
                           value={cue.enText}
-                          aria-label={`Texto en inglés del subtítulo ${cue.index}`}
+                          aria-label={`${t.editor.enAriaPrefix} ${cue.index}`}
                           onChange={(e) =>
                             onUpdateCue(cue.id, { enText: e.target.value })
                           }
@@ -294,7 +295,7 @@ export function SubtitleEditor({
                         <textarea
                           rows={Math.max(2, cue.esText.split('\n').length)}
                           value={cue.esText}
-                          aria-label={`Texto en español de España del subtítulo ${cue.index}`}
+                          aria-label={`${t.editor.esAriaPrefix} ${cue.index}`}
                           onChange={(e) =>
                             onUpdateCue(cue.id, { esText: e.target.value })
                           }
@@ -304,7 +305,7 @@ export function SubtitleEditor({
 
                       <td className="py-3 pl-3 pr-4 text-right text-xs tabular-nums">
                         <div className="font-mono text-slate-700">
-                          {Math.max(diag.enCps, diag.esCps)} car./s
+                          {Math.max(diag.enCps, diag.esCps)} {t.editor.cpsUnit}
                         </div>
                         {hasWarning ? (
                           <div
@@ -312,12 +313,12 @@ export function SubtitleEditor({
                             title={diag.warnings.join(' · ')}
                           >
                             <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span>Revisar</span>
+                            <span>{t.editor.statusReview}</span>
                           </div>
                         ) : (
                           <div className="mt-1 inline-flex items-center justify-end gap-1 text-emerald-700">
                             <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            <span>Correcto</span>
+                            <span>{t.editor.statusOk}</span>
                           </div>
                         )}
                       </td>

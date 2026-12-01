@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import type { TranslationBundle } from '../i18n/translations';
 import { formatSecondsShort, formatSrtTime, type SubtitleCue } from '../utils/srtEngine';
 
 interface PreviewPlayerProps {
+  t: TranslationBundle;
   cues: SubtitleCue[];
   videoLabel: string;
 }
 
 type PreviewLang = 'es' | 'en' | 'dual';
 
-export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
+export function PreviewPlayer({ t, cues, videoLabel }: PreviewPlayerProps) {
   const maxMs = useMemo(() => {
     if (cues.length === 0) return 60_000;
     return Math.max(...cues.map((c) => c.endMs)) + 2000;
@@ -64,23 +66,21 @@ export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Vista previa de subtítulos
+            {t.preview.title}
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Simula la lectura en pantalla 16:9 para comprobar saltos de línea y tiempos sobre {videoLabel}.
-          </p>
+          <p className="mt-1 text-sm text-slate-600">{t.preview.subtitle(videoLabel)}</p>
         </div>
 
         <div
           role="group"
-          aria-label="Idioma de vista previa"
+          aria-label={t.preview.langGroupAria}
           className="inline-flex items-center p-1 bg-slate-100 rounded-lg self-start"
         >
           {(
             [
-              { id: 'es', label: 'Español (es-ES)' },
-              { id: 'en', label: 'Inglés (en)' },
-              { id: 'dual', label: 'Doble idioma' },
+              { id: 'es', label: t.preview.langEs },
+              { id: 'en', label: t.preview.langEn },
+              { id: 'dual', label: t.preview.langDual },
             ] as Array<{ id: PreviewLang; label: string }>
           ).map((item) => (
             <button
@@ -130,7 +130,7 @@ export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
               </>
             ) : (
               <span className="text-xs font-mono text-slate-600">
-                Sin diálogo activo en este instante
+                {t.preview.noActiveDialogue}
               </span>
             )}
           </div>
@@ -143,7 +143,7 @@ export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
             max={maxMs}
             step={100}
             value={Math.min(currentMs, maxMs)}
-            aria-label="Línea de tiempo del vídeo"
+            aria-label={t.preview.timelineAria}
             onChange={(e) => setCurrentMs(Number(e.target.value))}
             className="w-full accent-blue-600"
           />
@@ -154,7 +154,7 @@ export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
                 type="button"
                 onClick={() => jumpRelative(-1)}
                 className="p-2 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-                aria-label="Subtítulo anterior"
+                aria-label={t.preview.prevCueAria}
               >
                 <SkipBack className="w-4 h-4" />
               </button>
@@ -167,12 +167,12 @@ export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
                 {isPlaying ? (
                   <>
                     <Pause className="w-4 h-4" aria-hidden="true" />
-                    <span>Pausar</span>
+                    <span>{t.preview.pause}</span>
                   </>
                 ) : (
                   <>
                     <Play className="w-4 h-4" aria-hidden="true" />
-                    <span>Reproducir</span>
+                    <span>{t.preview.play}</span>
                   </>
                 )}
               </button>
@@ -181,7 +181,7 @@ export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
                 type="button"
                 onClick={() => jumpRelative(1)}
                 className="p-2 text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
-                aria-label="Subtítulo siguiente"
+                aria-label={t.preview.nextCueAria}
               >
                 <SkipForward className="w-4 h-4" />
               </button>
@@ -192,7 +192,7 @@ export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
             </div>
 
             <div className="flex items-center gap-3">
-              <span className="text-xs text-slate-500">Velocidad</span>
+              <span className="text-xs text-slate-500">{t.preview.speed}</span>
               <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-lg">
                 {([1, 2, 4] as const).map((s) => (
                   <button
@@ -216,11 +216,12 @@ export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
 
       <div className="bg-white border border-slate-200 rounded-xl p-4">
         <h2 className="text-sm font-semibold text-slate-900 mb-3">
-          Saltar a un momento concreto
+          {t.preview.jumpTitle}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-48 overflow-y-auto pr-1">
           {cues.map((cue) => {
             const isCurrent = activeCue?.id === cue.id;
+            const snippet = (lang === 'en' ? cue.enText : cue.esText).replace(/\n/g, ' ');
             return (
               <button
                 key={cue.id}
@@ -236,7 +237,7 @@ export function PreviewPlayer({ cues, videoLabel }: PreviewPlayerProps) {
                   #{cue.index} · {cue.sourceTimestamp}
                 </div>
                 <div className="truncate text-[11px] text-slate-500 mt-0.5">
-                  {cue.esText.replace(/\n/g, ' ')}
+                  {snippet}
                 </div>
               </button>
             );
