@@ -1,0 +1,6 @@
+{
+  "name": "SubStudio — Generador SRT y FFmpeg",
+  "description": "Conversor de transcripciones de YouTube a subtítulos SRT en inglés y español de España con generador de comandos PowerShell para FFmpeg.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
