@@ -1,7 +1,8 @@
 import { Download } from 'lucide-react';
+import { BRAND_ASSETS } from '../constants/brandAssets';
 import type { TranslationBundle } from '../i18n/translations';
 
-export type WorkspaceTab = 'editor' | 'preview' | 'raw' | 'powershell';
+export type WorkspaceTab = 'editor' | 'preview' | 'raw' | 'powershell' | 'brand';
 
 interface TopBarProps {
   t: TranslationBundle;
@@ -23,6 +24,7 @@ export function TopBar({
     { id: 'preview', label: t.nav.preview },
     { id: 'raw', label: t.nav.raw },
     { id: 'powershell', label: t.nav.powershell },
+    { id: 'brand', label: t.nav.brand },
   ];
 
   return (
@@ -30,9 +32,16 @@ export function TopBar({
       <button
         type="button"
         onClick={() => onSelectTab('editor')}
-        className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
+        className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
       >
-        SubStudio
+        <img
+          src={BRAND_ASSETS.logo}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="w-7 h-7 rounded-full object-cover shrink-0"
+        />
+        <span>SubStudio</span>
       </button>
 
       <nav

@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, Download, Terminal } from 'lucide-react';
+import { BRAND_ASSETS } from '../constants/brandAssets';
 import type { Locale, TranslationBundle } from '../i18n/translations';
 import {
+  DEFAULT_FFMPEG_PATHS,
   generatePowerShellScript,
   type PowerShellOptions,
+  type TargetPlatform,
 } from '../utils/srtEngine';
 
 interface PowerShellPanelProps {
@@ -11,7 +14,7 @@ interface PowerShellPanelProps {
   locale: Locale;
   options: PowerShellOptions;
   onChange: (next: PowerShellOptions) => void;
-  onDownloadPs1: () => void;
+  onDownloadPs1: (platform?: TargetPlatform) => void;
 }
 
 export function PowerShellPanel({
@@ -28,11 +31,32 @@ export function PowerShellPanel({
     [options, locale]
   );
 
+  const isLinux = options.platform === 'linux';
+
   const update = <K extends keyof PowerShellOptions>(
     key: K,
     value: PowerShellOptions[K]
   ) => {
     onChange({ ...options, [key]: value });
+  };
+
+  const handlePlatformChange = (nextPlatform: TargetPlatform) => {
+    if (nextPlatform === options.platform) return;
+    const prevDefault = DEFAULT_FFMPEG_PATHS[options.platform];
+    const currentTrimmed = options.ffmpegPath.trim();
+    const shouldSwapPath =
+      currentTrimmed === '' ||
+      currentTrimmed === prevDefault ||
+      currentTrimmed === DEFAULT_FFMPEG_PATHS.windows ||
+      currentTrimmed === DEFAULT_FFMPEG_PATHS.linux;
+
+    onChange({
+      ...options,
+      platform: nextPlatform,
+      ffmpegPath: shouldSwapPath
+        ? DEFAULT_FFMPEG_PATHS[nextPlatform]
+        : options.ffmpegPath,
+    });
   };
 
   const handleCopy = async () => {
@@ -45,9 +69,11 @@ export function PowerShellPanel({
     }
   };
 
+  const linuxFilename = t.sidebar.ps1LinuxFilename;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
             {t.powershell.title}
@@ -61,33 +87,64 @@ export function PowerShellPanel({
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label={t.powershell.modeGroupAria}
-          className="inline-flex items-center p-1 bg-slate-100 rounded-lg self-start"
-        >
-          <button
-            type="button"
-            onClick={() => update('embedMode', 'softsub')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              options.embedMode === 'softsub'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+        <div className="flex flex-wrap items-center gap-2.5 self-start xl:self-auto">
+          <div
+            role="group"
+            aria-label={t.powershell.platformGroupAria}
+            className="inline-flex items-center p-1 bg-slate-100 rounded-lg"
           >
-            {t.powershell.modeSoftsub}
-          </button>
-          <button
-            type="button"
-            onClick={() => update('embedMode', 'hardsub')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-              options.embedMode === 'hardsub'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
-            }`}
+            <button
+              type="button"
+              onClick={() => handlePlatformChange('windows')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                !isLinux
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {t.powershell.platformWindows}
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePlatformChange('linux')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                isLinux
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {t.powershell.platformLinux}
+            </button>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t.powershell.modeGroupAria}
+            className="inline-flex items-center p-1 bg-slate-100 rounded-lg"
           >
-            {t.powershell.modeHardsub}
-          </button>
+            <button
+              type="button"
+              onClick={() => update('embedMode', 'softsub')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                options.embedMode === 'softsub'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {t.powershell.modeSoftsub}
+            </button>
+            <button
+              type="button"
+              onClick={() => update('embedMode', 'hardsub')}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                options.embedMode === 'hardsub'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {t.powershell.modeHardsub}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -95,7 +152,7 @@ export function PowerShellPanel({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1">
             <label htmlFor="ffmpeg-path" className="text-xs font-medium text-slate-700 block">
-              {t.powershell.ffmpegPathLabel}
+              {isLinux ? t.powershell.ffmpegPathLabelLinux : t.powershell.ffmpegPathLabelWin}
             </label>
             <input
               id="ffmpeg-path"
@@ -108,7 +165,7 @@ export function PowerShellPanel({
 
           <div className="space-y-1">
             <label htmlFor="work-dir" className="text-xs font-medium text-slate-700 block">
-              {t.powershell.workDirLabel}
+              {isLinux ? t.powershell.workDirLabelLinux : t.powershell.workDirLabelWin}
             </label>
             <input
               id="work-dir"
@@ -198,10 +255,12 @@ export function PowerShellPanel({
       </div>
 
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div className="px-4 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-            <Terminal className="w-4 h-4 text-slate-400" aria-hidden="true" />
+            <Terminal className="w-4 h-4 text-slate-400 shrink-0" aria-hidden="true" />
             <span>
+              {isLinux ? t.powershell.terminalPrefixLinux : t.powershell.terminalPrefixWin}
+              {' · '}
               {options.embedMode === 'softsub'
                 ? t.powershell.terminalSoftsub
                 : t.powershell.terminalHardsub}
@@ -229,11 +288,13 @@ export function PowerShellPanel({
 
             <button
               type="button"
-              onClick={onDownloadPs1}
+              onClick={() => onDownloadPs1(options.platform)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{t.powershell.downloadPs1}</span>
+              <span>
+                {isLinux ? t.powershell.downloadPs1Linux : t.powershell.downloadPs1Win}
+              </span>
             </button>
           </div>
         </div>
@@ -243,34 +304,60 @@ export function PowerShellPanel({
         </pre>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2 text-sm text-slate-700">
-        <h2 className="font-semibold text-slate-900">{t.powershell.howToTitle}</h2>
-        <ol className="list-decimal list-inside space-y-1.5 text-slate-600">
-          <li>
-            {t.powershell.step1Part1}
-            <span className="font-mono text-slate-800">{options.enSrtName}</span>
-            {t.powershell.step1Part2}
-            <span className="font-mono text-slate-800">{options.esSrtName}</span>
-            {t.powershell.step1Part3}
-            <span className="font-mono text-slate-800">{options.inputVideo}</span>.
-          </li>
-          <li>
-            {t.powershell.step2Part1}
-            <kbd className="px-1.5 py-0.5 text-xs bg-slate-100 border border-slate-200 rounded">
-              Shift
-            </kbd>
-            {t.powershell.step2Part2}
-          </li>
-          <li>
-            {t.powershell.step3Part1}
-            <strong>{t.powershell.step3StrongSoft}</strong>
-            {t.powershell.step3Part2}
-            <span className="font-mono">mov_text</span>
-            {t.powershell.step3Part3}
-            <strong>{t.powershell.step3StrongHard}</strong>
-            {t.powershell.step3End}
-          </li>
-        </ol>
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden text-sm text-slate-700">
+        <div className="bg-[#041824] border-b border-slate-200">
+          <img
+            src={BRAND_ASSETS.soporte}
+            alt={t.brandKit.assets.soporte.title}
+            referrerPolicy="no-referrer"
+            className="w-full h-36 sm:h-44 object-cover"
+          />
+        </div>
+        <div className="p-5 space-y-2">
+          <h2 className="font-semibold text-slate-900">
+            {isLinux ? t.powershell.howToTitleLinux : t.powershell.howToTitleWin}
+          </h2>
+          <ol className="list-decimal list-inside space-y-1.5 text-slate-600">
+            <li>
+              {t.powershell.step1Part1}
+              <span className="font-mono text-slate-800">{options.enSrtName}</span>
+              {t.powershell.step1Part2}
+              <span className="font-mono text-slate-800">{options.esSrtName}</span>
+              {t.powershell.step1Part3}
+              <span className="font-mono text-slate-800">{options.inputVideo}</span>.
+            </li>
+            {isLinux ? (
+              <li>
+                {t.powershell.linuxStep2Part1}
+                <code className="px-1.5 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded text-slate-800">
+                  pwsh ./{linuxFilename}
+                </code>
+                {t.powershell.linuxStep2Part2}
+                <code className="px-1.5 py-0.5 text-xs font-mono bg-slate-100 border border-slate-200 rounded text-slate-800">
+                  chmod +x {linuxFilename}
+                </code>
+                {t.powershell.linuxStep2Part3}
+              </li>
+            ) : (
+              <li>
+                {t.powershell.step2Part1}
+                <kbd className="px-1.5 py-0.5 text-xs bg-slate-100 border border-slate-200 rounded">
+                  Shift
+                </kbd>
+                {t.powershell.step2Part2}
+              </li>
+            )}
+            <li>
+              {t.powershell.step3Part1}
+              <strong>{t.powershell.step3StrongSoft}</strong>
+              {t.powershell.step3Part2}
+              <span className="font-mono">mov_text</span>
+              {t.powershell.step3Part3}
+              <strong>{t.powershell.step3StrongHard}</strong>
+              {t.powershell.step3End}
+            </li>
+          </ol>
+        </div>
       </div>
     </div>
   );

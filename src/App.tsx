@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BrandKitPanel } from './components/BrandKitPanel';
 import { ImportModal } from './components/ImportModal';
 import { PowerShellPanel } from './components/PowerShellPanel';
 import { PreviewPlayer } from './components/PreviewPlayer';
@@ -10,6 +11,7 @@ import { EPISODE_38X03_OVERRIDES } from './data/esEsOverrides';
 import { TRANSLATIONS, type Locale } from './i18n/translations';
 import {
   buildBilingualCues,
+  DEFAULT_FFMPEG_PATHS,
   formatSecondsShort,
   generatePowerShellScript,
   parseYouTubeTranscript,
@@ -17,6 +19,7 @@ import {
   type GenerationOptions,
   type PowerShellOptions,
   type SubtitleCue,
+  type TargetPlatform,
 } from './utils/srtEngine';
 
 const DEFAULT_EN_ASSET = '/assets/aistudio/38x03transcripcion-en_64dbccf0.txt';
@@ -71,16 +74,24 @@ export default function App() {
     offsetMs: 0,
   });
 
-  const [psOptions, setPsOptions] = useState<PowerShellOptions>({
-    ffmpegPath: 'C:\\Program Files\\ffmpeg\\bin\\ffmpeg.exe',
-    inputVideo: '38.03.mp4',
-    enSrtName: '38.03.en.srt',
-    esSrtName: '38.03.es-ES.srt',
-    enOutputVideo: '38.03.en.mp4',
-    esOutputVideo: '38.03.es-ES.mp4',
-    workDir: '',
-    embedMode: 'softsub',
-    fontSize: 22,
+  const [psOptions, setPsOptions] = useState<PowerShellOptions>(() => {
+    const isLinuxBrowser =
+      typeof navigator !== 'undefined' &&
+      /linux/i.test(navigator.userAgent) &&
+      !/android/i.test(navigator.userAgent);
+    const platform: TargetPlatform = isLinuxBrowser ? 'linux' : 'windows';
+    return {
+      platform,
+      ffmpegPath: DEFAULT_FFMPEG_PATHS[platform],
+      inputVideo: '38.03.mp4',
+      enSrtName: '38.03.en.srt',
+      esSrtName: '38.03.es-ES.srt',
+      enOutputVideo: '38.03.en.mp4',
+      esOutputVideo: '38.03.es-ES.mp4',
+      workDir: '',
+      embedMode: 'softsub',
+      fontSize: 22,
+    };
   });
 
   const [manualEdits, setManualEdits] = useState<ManualEditsMap>({});
@@ -189,10 +200,30 @@ export default function App() {
     setTimeout(() => setDownloadedFeedback(false), 2200);
   }, [handleDownloadEn, handleDownloadEs]);
 
-  const handleDownloadPs1 = useCallback(() => {
-    const script = generatePowerShellScript(psOptions, locale);
-    downloadTextFile(t.sidebar.ps1Filename, script, 'text/plain;charset=utf-8');
-  }, [psOptions, locale, t.sidebar.ps1Filename]);
+  const handleDownloadPs1 = useCallback(
+    (targetPlatform?: TargetPlatform) => {
+      const effectivePlatform = targetPlatform ?? psOptions.platform;
+      const isDefaultPath =
+        !psOptions.ffmpegPath.trim() ||
+        psOptions.ffmpegPath.trim() === DEFAULT_FFMPEG_PATHS.windows ||
+        psOptions.ffmpegPath.trim() === DEFAULT_FFMPEG_PATHS.linux;
+
+      const resolvedOpts: PowerShellOptions = {
+        ...psOptions,
+        platform: effectivePlatform,
+        ffmpegPath: isDefaultPath
+          ? DEFAULT_FFMPEG_PATHS[effectivePlatform]
+          : psOptions.ffmpegPath,
+      };
+      const script = generatePowerShellScript(resolvedOpts, locale);
+      const filename =
+        effectivePlatform === 'linux'
+          ? t.sidebar.ps1LinuxFilename
+          : t.sidebar.ps1WinFilename;
+      downloadTextFile(filename, script, 'text/plain;charset=utf-8');
+    },
+    [psOptions, locale, t.sidebar.ps1LinuxFilename, t.sidebar.ps1WinFilename]
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
@@ -217,7 +248,8 @@ export default function App() {
           onChangeOptions={setOptions}
           onDownloadEn={handleDownloadEn}
           onDownloadEs={handleDownloadEs}
-          onDownloadPs1={handleDownloadPs1}
+          onDownloadPs1Win={() => handleDownloadPs1('windows')}
+          onDownloadPs1Linux={() => handleDownloadPs1('linux')}
           onOpenImport={() => setImportOpen(true)}
           hasCustomEdits={Object.keys(manualEdits).length > 0}
           onResetEdits={() => setManualEdits({})}
@@ -297,6 +329,8 @@ export default function App() {
                   onDownloadPs1={handleDownloadPs1}
                 />
               )}
+
+              {activeTab === 'brand' && <BrandKitPanel t={t} />}
             </>
           )}
         </main>

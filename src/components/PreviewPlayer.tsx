@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { BRAND_ASSETS } from '../constants/brandAssets';
 import type { TranslationBundle } from '../i18n/translations';
 import { formatSecondsShort, formatSrtTime, type SubtitleCue } from '../utils/srtEngine';
 
@@ -100,15 +101,26 @@ export function PreviewPlayer({ t, cues, videoLabel }: PreviewPlayerProps) {
       </div>
 
       <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="relative aspect-video bg-slate-950 flex flex-col justify-between p-6 select-none">
-          <div className="flex items-center justify-between text-xs font-mono text-slate-400 tabular-nums">
+        <div className="relative aspect-video bg-[#041824] flex flex-col justify-between p-6 select-none overflow-hidden">
+          <img
+            src={BRAND_ASSETS.welcome}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/65 pointer-events-none"
+          />
+          <div className="relative z-10 flex items-center justify-between text-xs font-mono text-slate-300 tabular-nums">
             <span>{videoLabel}</span>
             <span>
               {formatSrtTime(currentMs)} / {formatSrtTime(maxMs)}
             </span>
           </div>
 
-          <div className="flex flex-col items-center justify-end pb-4 min-h-[120px] gap-2 text-center">
+          <div className="relative z-10 flex flex-col items-center justify-end pb-4 min-h-[120px] gap-2 text-center">
             {activeCue ? (
               <>
                 {(lang === 'en' || lang === 'dual') && (

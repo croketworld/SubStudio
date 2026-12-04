@@ -8,8 +8,22 @@ export interface TranslationBundle {
     preview: string;
     raw: string;
     powershell: string;
+    brand: string;
     downloadBoth: string;
     downloadedFeedback: string;
+  };
+  brandKit: {
+    title: string;
+    subtitle: string;
+    download: string;
+    assets: {
+      logo: { title: string; description: string };
+      banner: { title: string; description: string };
+      welcome: { title: string; description: string };
+      lateral: { title: string; description: string };
+      soporte: { title: string; description: string };
+      launcher: { title: string; description: string };
+    };
   };
   sidebar: {
     languageLabel: string;
@@ -24,7 +38,8 @@ export interface TranslationBundle {
     maxDuration: string;
     globalOffset: string;
     exportTitle: string;
-    ps1Filename: string;
+    ps1WinFilename: string;
+    ps1LinuxFilename: string;
     importButton: string;
     resetEditsButton: string;
   };
@@ -86,11 +101,16 @@ export interface TranslationBundle {
     subtitlePrefix: string;
     subtitleMiddle: string;
     subtitleSuffix: string;
+    platformGroupAria: string;
+    platformWindows: string;
+    platformLinux: string;
     modeGroupAria: string;
     modeSoftsub: string;
     modeHardsub: string;
-    ffmpegPathLabel: string;
-    workDirLabel: string;
+    ffmpegPathLabelWin: string;
+    ffmpegPathLabelLinux: string;
+    workDirLabelWin: string;
+    workDirLabelLinux: string;
     workDirPlaceholder: string;
     inputVideoLabel: string;
     fontSizeLabel: string;
@@ -100,17 +120,24 @@ export interface TranslationBundle {
     softsubDescAfter: string;
     enOutLabel: string;
     esOutLabel: string;
+    terminalPrefixWin: string;
+    terminalPrefixLinux: string;
     terminalSoftsub: string;
     terminalHardsub: string;
     copied: string;
     copyCommand: string;
-    downloadPs1: string;
-    howToTitle: string;
+    downloadPs1Win: string;
+    downloadPs1Linux: string;
+    howToTitleWin: string;
+    howToTitleLinux: string;
     step1Part1: string;
     step1Part2: string;
     step1Part3: string;
     step2Part1: string;
     step2Part2: string;
+    linuxStep2Part1: string;
+    linuxStep2Part2: string;
+    linuxStep2Part3: string;
     step3Part1: string;
     step3StrongSoft: string;
     step3Part2: string;
@@ -155,8 +182,41 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       preview: 'Vista previa',
       raw: 'Archivos SRT',
       powershell: 'PowerShell FFmpeg',
+      brand: 'Identidad',
       downloadBoth: 'Descargar ambos SRT',
       downloadedFeedback: 'SRT descargados',
+    },
+    brandKit: {
+      title: 'Identidad visual de SubStudio',
+      subtitle:
+        'Colección completa de 6 piezas inspiradas en la línea gráfica de Croketworld e ImgToIcon, listas para repositorio, instalador y documentación.',
+      download: 'Descargar',
+      assets: {
+        banner: {
+          title: 'Banner principal',
+          description: 'Cabecera panorámica para el README de GitHub, portada web y tarjeta OpenGraph.',
+        },
+        welcome: {
+          title: 'Ilustración de bienvenida',
+          description: 'Escena de flujo de trabajo: vídeo original a pistas bilingües EN y ES-ES.',
+        },
+        soporte: {
+          title: 'Cabecera de soporte y guía',
+          description: 'Arte visual para documentación, ayuda de FFmpeg y sección de soporte.',
+        },
+        logo: {
+          title: 'Logotipo circular',
+          description: 'Emblema vectorial plano en azul marino y hielo para cabecera y documentación.',
+        },
+        launcher: {
+          title: 'Icono lanzador (App / Favicon)',
+          description: 'Icono de escritorio con acabado biselado y distintivo de exportación.',
+        },
+        lateral: {
+          title: 'Arte vertical lateral',
+          description: 'Composición 2:3 para barras laterales, instaladores y tarjetas verticales.',
+        },
+      },
     },
     sidebar: {
       languageLabel: 'Idioma de la interfaz',
@@ -173,7 +233,8 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       maxDuration: 'Duración máx. por bloque',
       globalOffset: 'Desfase global',
       exportTitle: 'Exportar archivos',
-      ps1Filename: 'incrustar_subtitulos.ps1',
+      ps1WinFilename: 'incrustar_subtitulos_win.ps1',
+      ps1LinuxFilename: 'incrustar_subtitulos_linux.ps1',
       importButton: 'Importar transcripciones',
       resetEditsButton: 'Deshacer ediciones manuales',
     },
@@ -226,7 +287,7 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
     raw: {
       title: 'Archivos SRT generados',
       subtitle:
-        'Formato SubRip estándar en UTF-8 con saltos de línea CRLF compatibles con FFmpeg en Windows.',
+        'Formato SubRip estándar en UTF-8 compatible con FFmpeg en Windows y Linux.',
       enSubtitle: 'Inglés (eng)',
       esSubtitle: 'Español de España (spa)',
       linesUnit: 'líneas',
@@ -238,12 +299,17 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       title: 'Comando PowerShell para FFmpeg',
       subtitlePrefix: 'Genera dos archivos MP4 a partir de ',
       subtitleMiddle: ', cada uno con su idioma y su archivo ',
-      subtitleSuffix: ' incrustado.',
+      subtitleSuffix: ' incrustado (compatible con Windows y Linux).',
+      platformGroupAria: 'Sistema operativo de destino',
+      platformWindows: 'Windows',
+      platformLinux: 'Linux (pwsh)',
       modeGroupAria: 'Modo de incrustación de subtítulos',
       modeSoftsub: 'Pista incrustada (rápido)',
       modeHardsub: 'Quemados en vídeo (hardsub)',
-      ffmpegPathLabel: 'Ruta de ffmpeg.exe',
-      workDirLabel: 'Carpeta de trabajo (opcional, ej. C:\\Videos\\38x03)',
+      ffmpegPathLabelWin: 'Ruta de ffmpeg.exe (Windows)',
+      ffmpegPathLabelLinux: 'Ruta de ffmpeg (Linux)',
+      workDirLabelWin: 'Carpeta de trabajo (opcional, ej. C:\\Videos\\38x03)',
+      workDirLabelLinux: 'Carpeta de trabajo (opcional, ej. /home/usuario/Videos/38x03)',
       workDirPlaceholder: 'Déjalo vacío si ya estás en la carpeta del vídeo',
       inputVideoLabel: 'Vídeo original',
       fontSizeLabel: 'Tamaño de fuente quemada',
@@ -253,19 +319,25 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       softsubDescAfter: ' activada por defecto (eng / spa). Tarda solo unos segundos.',
       enOutLabel: 'MP4 de salida (Inglés)',
       esOutLabel: 'MP4 de salida (Español de España)',
-      terminalSoftsub: 'PowerShell · Pista mov_text (sin recodificar)',
-      terminalHardsub: 'PowerShell · Filtro subtitles (quemado H.264)',
+      terminalPrefixWin: 'Windows PowerShell (CRLF)',
+      terminalPrefixLinux: 'Linux PowerShell / pwsh (LF)',
+      terminalSoftsub: 'Pista mov_text (sin recodificar)',
+      terminalHardsub: 'Filtro subtitles (quemado H.264)',
       copied: 'Copiado',
       copyCommand: 'Copiar comando',
-      downloadPs1: 'Descargar .ps1',
-      howToTitle: 'Cómo ejecutarlo en Windows',
+      downloadPs1Win: 'Descargar .ps1 (Windows)',
+      downloadPs1Linux: 'Descargar .ps1 (Linux)',
+      howToTitleWin: 'Cómo ejecutarlo en Windows',
+      howToTitleLinux: 'Cómo ejecutarlo en Linux (PowerShell / pwsh)',
       step1Part1: 'Descarga ',
       step1Part2: ' y ',
       step1Part3: ' en la misma carpeta donde tienes ',
       step2Part1: 'Abre PowerShell en esa carpeta (clic derecho manteniendo ',
       step2Part2: ' → «Abrir en Terminal»).',
-      step3Part1:
-        'Pega el bloque completo y pulsa Intro. Con ',
+      linuxStep2Part1: 'Abre una terminal en esa carpeta y ejecuta ',
+      linuxStep2Part2: ' (o dale permisos con ',
+      linuxStep2Part3: ' y ejecútalo directamente). Asegúrate de tener instalados ffmpeg y pwsh.',
+      step3Part1: 'Con ',
       step3StrongSoft: 'Pista incrustada',
       step3Part2:
         ' el vídeo no pierde calidad y termina en segundos; si lo vas a ver en una TV que no lee pistas ',
@@ -308,8 +380,41 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       preview: 'Preview',
       raw: 'SRT Files',
       powershell: 'PowerShell FFmpeg',
+      brand: 'Brand Kit',
       downloadBoth: 'Download both SRTs',
       downloadedFeedback: 'SRTs downloaded',
+    },
+    brandKit: {
+      title: 'SubStudio Brand Identity',
+      subtitle:
+        'Complete 6-piece visual identity set inspired by Croketworld and ImgToIcon, ready for GitHub, installers, and documentation.',
+      download: 'Download',
+      assets: {
+        banner: {
+          title: 'Header Banner',
+          description: 'Widescreen header for the GitHub README, web hero, and OpenGraph social cards.',
+        },
+        welcome: {
+          title: 'Welcome Illustration',
+          description: 'Workflow visual showing a source video flowing into bilingual EN and ES-ES outputs.',
+        },
+        soporte: {
+          title: 'Support & Guide Banner',
+          description: 'Artwork designed for FFmpeg guides, troubleshooting, and support pages.',
+        },
+        logo: {
+          title: 'Circular Emblem Logo',
+          description: 'Clean flat navy-and-ice emblem for navigation headers and print/docs.',
+        },
+        launcher: {
+          title: 'Launcher Icon (App / Favicon)',
+          description: 'Bevelled desktop application tile with an ice-blue export badge.',
+        },
+        lateral: {
+          title: 'Vertical Sidebar Artwork',
+          description: '2:3 vertical composition for side panels, installer wizards, and tall cards.',
+        },
+      },
     },
     sidebar: {
       languageLabel: 'Interface language',
@@ -326,7 +431,8 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       maxDuration: 'Max cue duration',
       globalOffset: 'Global sync offset',
       exportTitle: 'Export files',
-      ps1Filename: 'embed_subtitles.ps1',
+      ps1WinFilename: 'embed_subtitles_win.ps1',
+      ps1LinuxFilename: 'embed_subtitles_linux.ps1',
       importButton: 'Import transcripts',
       resetEditsButton: 'Revert manual edits',
     },
@@ -379,7 +485,7 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
     raw: {
       title: 'Generated SRT files',
       subtitle:
-        'Standard UTF-8 SubRip output with CRLF line endings ready for FFmpeg on Windows.',
+        'Standard UTF-8 SubRip output compatible with FFmpeg on Windows and Linux.',
       enSubtitle: 'English (eng)',
       esSubtitle: 'Spanish — Spain (spa)',
       linesUnit: 'lines',
@@ -391,12 +497,17 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       title: 'FFmpeg PowerShell command',
       subtitlePrefix: 'Generates two MP4 files from ',
       subtitleMiddle: ', each with its language metadata and embedded ',
-      subtitleSuffix: ' track.',
+      subtitleSuffix: ' track (Windows & Linux ready).',
+      platformGroupAria: 'Target operating system',
+      platformWindows: 'Windows',
+      platformLinux: 'Linux (pwsh)',
       modeGroupAria: 'Subtitle embedding mode',
       modeSoftsub: 'Softsub track (fast)',
       modeHardsub: 'Burned-in (hardsub)',
-      ffmpegPathLabel: 'Path to ffmpeg.exe',
-      workDirLabel: 'Working folder (optional, e.g. C:\\Videos\\38x03)',
+      ffmpegPathLabelWin: 'Path to ffmpeg.exe (Windows)',
+      ffmpegPathLabelLinux: 'Path to ffmpeg (Linux)',
+      workDirLabelWin: 'Working folder (optional, e.g. C:\\Videos\\38x03)',
+      workDirLabelLinux: 'Working folder (optional, e.g. /home/user/Videos/38x03)',
       workDirPlaceholder: 'Leave blank if already inside the video folder',
       inputVideoLabel: 'Source video',
       fontSizeLabel: 'Burned-in font size',
@@ -406,21 +517,28 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       softsubDescAfter: ' track (eng / spa). Completes in a few seconds.',
       enOutLabel: 'Output MP4 (English)',
       esOutLabel: 'Output MP4 (Spanish — Spain)',
-      terminalSoftsub: 'PowerShell · mov_text track (no re-encoding)',
-      terminalHardsub: 'PowerShell · subtitles filter (H.264 hardsub)',
+      terminalPrefixWin: 'Windows PowerShell (CRLF)',
+      terminalPrefixLinux: 'Linux PowerShell / pwsh (LF)',
+      terminalSoftsub: 'mov_text track (no re-encoding)',
+      terminalHardsub: 'subtitles filter (H.264 hardsub)',
       copied: 'Copied',
       copyCommand: 'Copy command',
-      downloadPs1: 'Download .ps1',
-      howToTitle: 'How to run on Windows',
+      downloadPs1Win: 'Download .ps1 (Windows)',
+      downloadPs1Linux: 'Download .ps1 (Linux)',
+      howToTitleWin: 'How to run on Windows',
+      howToTitleLinux: 'How to run on Linux (PowerShell / pwsh)',
       step1Part1: 'Save ',
       step1Part2: ' and ',
       step1Part3: ' in the same folder as ',
       step2Part1: 'Open PowerShell in that folder (hold ',
       step2Part2: ' + right-click → "Open in Terminal").',
-      step3Part1: 'Paste the full script and press Enter. ',
+      linuxStep2Part1: 'Open a terminal in that folder and run ',
+      linuxStep2Part2: ' (or make it executable with ',
+      linuxStep2Part3: ' and run it directly). Make sure both ffmpeg and pwsh are installed.',
+      step3Part1: 'With ',
       step3StrongSoft: 'Softsub track',
       step3Part2:
-        ' preserves original quality and finishes in seconds; if your TV cannot read ',
+        ' original quality is preserved and encoding finishes in seconds; if your TV cannot read ',
       step3Part3: ' tracks, switch to ',
       step3StrongHard: 'Burned-in (hardsub)',
       step3End: '.',

@@ -1,4 +1,5 @@
 import { Download, RotateCcw, Upload } from 'lucide-react';
+import { BRAND_ASSETS } from '../constants/brandAssets';
 import type { Locale, TranslationBundle } from '../i18n/translations';
 import type { GenerationOptions } from '../utils/srtEngine';
 
@@ -14,7 +15,8 @@ interface SidebarProps {
   onChangeOptions: (next: GenerationOptions) => void;
   onDownloadEn: () => void;
   onDownloadEs: () => void;
-  onDownloadPs1: () => void;
+  onDownloadPs1Win: () => void;
+  onDownloadPs1Linux: () => void;
   onOpenImport: () => void;
   hasCustomEdits: boolean;
   onResetEdits: () => void;
@@ -34,7 +36,8 @@ export function Sidebar({
   onChangeOptions,
   onDownloadEn,
   onDownloadEs,
-  onDownloadPs1,
+  onDownloadPs1Win,
+  onDownloadPs1Linux,
   onOpenImport,
   hasCustomEdits,
   onResetEdits,
@@ -48,11 +51,19 @@ export function Sidebar({
   return (
     <aside className="w-full lg:w-72 shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col">
       <div className="p-5 border-b border-slate-200 space-y-3">
-        <div>
-          <p className="text-sm font-semibold text-slate-900 truncate">{projectLabel}</p>
-          <p className="mt-1 text-xs text-slate-500 tabular-nums">
-            {rawEntryCount} {t.sidebar.youtubeMarks} · {cueCount} {t.sidebar.srtBlocks} · {totalDurationLabel}
-          </p>
+        <div className="flex items-center gap-3">
+          <img
+            src={BRAND_ASSETS.launcher}
+            alt="SubStudio"
+            referrerPolicy="no-referrer"
+            className="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-200 bg-[#041824]"
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-slate-900 truncate">{projectLabel}</p>
+            <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+              {rawEntryCount} {t.sidebar.youtubeMarks} · {cueCount} {t.sidebar.srtBlocks} · {totalDurationLabel}
+            </p>
+          </div>
         </div>
 
         <div
@@ -221,10 +232,19 @@ export function Sidebar({
 
           <button
             type="button"
-            onClick={onDownloadPs1}
+            onClick={onDownloadPs1Win}
             className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
           >
-            <span className="font-mono text-xs truncate">{t.sidebar.ps1Filename}</span>
+            <span className="font-mono text-xs truncate">{t.sidebar.ps1WinFilename}</span>
+            <Download className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onDownloadPs1Linux}
+            className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium text-slate-800 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors"
+          >
+            <span className="font-mono text-xs truncate">{t.sidebar.ps1LinuxFilename}</span>
             <Download className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
           </button>
         </section>
@@ -252,6 +272,17 @@ export function Sidebar({
             </button>
           )}
         </section>
+
+        <div className="hidden lg:block pt-2">
+          <div className="rounded-xl overflow-hidden border border-slate-200 bg-[#041824]">
+            <img
+              src={BRAND_ASSETS.lateral}
+              alt={t.brandKit.assets.lateral.title}
+              referrerPolicy="no-referrer"
+              className="w-full aspect-[2/3] object-cover"
+            />
+          </div>
+        </div>
       </div>
     </aside>
   );

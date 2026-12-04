@@ -24,7 +24,15 @@ export interface GenerationOptions {
   offsetMs: number;
 }
 
+export type TargetPlatform = 'windows' | 'linux';
+
+export const DEFAULT_FFMPEG_PATHS: Record<TargetPlatform, string> = {
+  windows: 'C:\\Program Files\\ffmpeg\\bin\\ffmpeg.exe',
+  linux: '/usr/bin/ffmpeg',
+};
+
 export interface PowerShellOptions {
+  platform: TargetPlatform;
   ffmpegPath: string;
   inputVideo: string;
   enSrtName: string;
@@ -494,7 +502,9 @@ export function generatePowerShellScript(
   opts: PowerShellOptions,
   locale: 'es-ES' | 'en-GB' = 'es-ES'
 ): string {
-  const ffmpeg = opts.ffmpegPath.trim() || 'C:\\Program Files\\ffmpeg\\bin\\ffmpeg.exe';
+  const isLinux = opts.platform === 'linux';
+  const eol = isLinux ? '\n' : '\r\n';
+  const ffmpeg = opts.ffmpegPath.trim() || DEFAULT_FFMPEG_PATHS[opts.platform];
   const input = opts.inputVideo.trim() || '38.03.mp4';
   const enSrt = opts.enSrtName.trim() || '38.03.en.srt';
   const esSrt = opts.esSrtName.trim() || '38.03.es-ES.srt';
@@ -502,12 +512,28 @@ export function generatePowerShellScript(
   const esOut = opts.esOutputVideo.trim() || '38.03.es-ES.mp4';
 
   const isEn = locale === 'en-GB';
+  const lines: string[] = [];
 
-  const cdLine = opts.workDir.trim()
-    ? `Set-Location -LiteralPath "${opts.workDir.trim()}"\r\n\r\n`
-    : isEn
-      ? `# Run this script from the folder containing ${input} and both .srt files\r\n\r\n`
-      : `# Ejecuta este script desde la carpeta donde estan ${input} y los archivos .srt\r\n\r\n`;
+  if (isLinux) {
+    lines.push('#!/usr/bin/env pwsh');
+    lines.push('');
+  }
+
+  if (opts.workDir.trim()) {
+    lines.push(`Set-Location -LiteralPath "${opts.workDir.trim()}"`);
+    lines.push('');
+  } else {
+    lines.push(
+      isEn
+        ? `# Run this script from the folder containing ${input} and both .srt files`
+        : `# Ejecuta este script desde la carpeta donde estan ${input} y los archivos .srt`
+    );
+    lines.push('');
+  }
+
+  lines.push(`$ffmpeg = "${ffmpeg}"`);
+  lines.push(`$video  = "${input}"`);
+  lines.push('');
 
   if (opts.embedMode === 'softsub') {
     const c1 = isEn
@@ -517,51 +543,49 @@ export function generatePowerShellScript(
       ? '# 2) Generate MP4 with embedded Spanish (Spain) softsub track (no re-encoding)'
       : '# 2) Generar MP4 con subtitulos en espanol de Espana incrustados como pista seleccionable (sin recodificar)';
 
-    return `${cdLine}$ffmpeg = "${ffmpeg}"
-$video  = "${input}"
+    lines.push(
+      c1,
+      `& $ffmpeg -y -i $video -sub_charenc UTF-8 -i "${enSrt}" \``,
+      '  -map 0:v -map 0:a? -map 1:0 `',
+      '  -c:v copy -c:a copy -c:s mov_text `',
+      '  -metadata:s:s:0 language=eng -metadata:s:s:0 title="English" `',
+      '  -disposition:s:0 default `',
+      `  "${enOut}"`,
+      '',
+      c2,
+      `& $ffmpeg -y -i $video -sub_charenc UTF-8 -i "${esSrt}" \``,
+      '  -map 0:v -map 0:a? -map 1:0 `',
+      '  -c:v copy -c:a copy -c:s mov_text `',
+      '  -metadata:s:s:0 language=spa -metadata:s:s:0 title="Espanol (Espana)" `',
+      '  -disposition:s:0 default `',
+      `  "${esOut}"`
+    );
+  } else {
+    const fontName = isLinux ? 'DejaVu Sans' : 'Arial';
+    const style = `FontName=${fontName},FontSize=${opts.fontSize},PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=1.5,Shadow=0.5,MarginV=24`;
+    const c1 = isEn
+      ? '# 1) Generate MP4 with burned-in English subtitles (always visible)'
+      : '# 1) Generar MP4 con subtitulos en ingles quemados en la imagen (siempre visibles)';
+    const c2 = isEn
+      ? '# 2) Generate MP4 with burned-in Spanish (Spain) subtitles (always visible)'
+      : '# 2) Generar MP4 con subtitulos en espanol de Espana quemados en la imagen (siempre visibles)';
 
-${c1}
-& $ffmpeg -y -i $video -sub_charenc UTF-8 -i "${enSrt}" \`
-  -map 0:v -map 0:a? -map 1:0 \`
-  -c:v copy -c:a copy -c:s mov_text \`
-  -metadata:s:s:0 language=eng -metadata:s:s:0 title="English" \`
-  -disposition:s:0 default \`
-  "${enOut}"
-
-${c2}
-& $ffmpeg -y -i $video -sub_charenc UTF-8 -i "${esSrt}" \`
-  -map 0:v -map 0:a? -map 1:0 \`
-  -c:v copy -c:a copy -c:s mov_text \`
-  -metadata:s:s:0 language=spa -metadata:s:s:0 title="Espanol (Espana)" \`
-  -disposition:s:0 default \`
-  "${esOut}"
-`;
+    lines.push(
+      c1,
+      '& $ffmpeg -y -i $video `',
+      `  -vf "subtitles='${enSrt}':charenc=UTF-8:force_style='${style}'" \``,
+      '  -c:v libx264 -crf 18 -preset medium -c:a copy `',
+      '  -metadata language=eng `',
+      `  "${enOut}"`,
+      '',
+      c2,
+      '& $ffmpeg -y -i $video `',
+      `  -vf "subtitles='${esSrt}':charenc=UTF-8:force_style='${style}'" \``,
+      '  -c:v libx264 -crf 18 -preset medium -c:a copy `',
+      '  -metadata language=spa `',
+      `  "${esOut}"`
+    );
   }
 
-  // Hardsub mode (burned into video image)
-  const style = `FontName=Arial,FontSize=${opts.fontSize},PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=1,Outline=1.5,Shadow=0.5,MarginV=24`;
-  const c1 = isEn
-    ? '# 1) Generate MP4 with burned-in English subtitles (always visible)'
-    : '# 1) Generar MP4 con subtitulos en ingles quemados en la imagen (siempre visibles)';
-  const c2 = isEn
-    ? '# 2) Generate MP4 with burned-in Spanish (Spain) subtitles (always visible)'
-    : '# 2) Generar MP4 con subtitulos en espanol de Espana quemados en la imagen (siempre visibles)';
-
-  return `${cdLine}$ffmpeg = "${ffmpeg}"
-$video  = "${input}"
-
-${c1}
-& $ffmpeg -y -i $video \`
-  -vf "subtitles='${enSrt}':charenc=UTF-8:force_style='${style}'" \`
-  -c:v libx264 -crf 18 -preset medium -c:a copy \`
-  -metadata language=eng \`
-  "${enOut}"
-
-${c2}
-& $ffmpeg -y -i $video \`
-  -vf "subtitles='${esSrt}':charenc=UTF-8:force_style='${style}'" \`
-  -c:v libx264 -crf 18 -preset medium -c:a copy \`
-  -metadata language=spa \`
-  "${esOut}"
-`;
+  return lines.join(eol) + eol;
 }
