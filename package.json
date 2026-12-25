@@ -1,0 +1,45 @@
+{
+  "name": "substudio",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Convierte transcripciones de YouTube en subtítulos SRT en inglés y español y crea el script de FFmpeg que los añade al vídeo.",
+  "license": "MIT",
+  "author": "CroketWorld",
+  "homepage": "https://github.com/croketworld/SubStudio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/croketworld/SubStudio.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "tsc --noEmit",
+    "test": "tsx --test tests/srtEngine.test.ts",
+    "test:script": "tsx --test tests/script.test.ts",
+    "test:e2e": "tsx --test tests/navegador.test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.1",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2"
+  }
+}
