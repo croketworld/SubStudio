@@ -9,5 +9,9 @@
     <Version>0.0.1</Version>
     <Company>CroketWorld</Company>
     <Copyright>Copyright © 2026 CroketWorld</Copyright>
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SubStudio.Tests" />
+  </ItemGroup>
 </Project>
