@@ -18,7 +18,7 @@ Está pensado para quien publica vídeos y tiene la transcripción, pero no un a
 
 **Manual de usuario en PDF:** [español](docs/SubStudio-manual-es.pdf) · [inglés](docs/SubStudio-manual-en.pdf)
 
-[Capturas](#es-capturas) · [Funciones](#es-funciones) · [Instalación](#es-instalacion) · [Uso](#es-uso) · [Pruebas](#es-pruebas) · [Límites](#es-estado) · [Licencia](#es-licencia)
+[Capturas](#es-capturas) · [Funciones](#es-funciones) · [Descargar](#es-instalacion) · [Uso](#es-uso) · [Pruebas](#es-pruebas) · [Límites](#es-estado) · [Licencia](#es-licencia)
 
 <a id="es-capturas"></a>
 
@@ -54,12 +54,28 @@ Generador del script para FFmpeg:
 
 <a id="es-instalacion"></a>
 
-### Requisitos e instalación
+### Descargar
 
-SubStudio se ejecuta en tu equipo, desde el código:
+En la página de [descargas](https://github.com/croketworld/SubStudio/releases/latest) hay un archivo para Windows y otro para Linux, los dos de 64 bits (x64). No se instalan.
 
-- [Node.js](https://nodejs.org/) 22.12 o posterior.
-- Para añadir los subtítulos al vídeo: [FFmpeg](https://ffmpeg.org/download.html) y, en Linux, [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell).
+- **Windows:** extrae `SubStudio-<versión>-win-x64.zip` en una carpeta y abre `SubStudio.exe`.
+- **Linux:** extrae el archivo y ejecuta el programa:
+
+```bash
+tar -xzf SubStudio-*-linux-x64.tar.gz
+cd SubStudio-*-linux-x64
+./SubStudio
+```
+
+Se abre tu navegador con SubStudio en `http://127.0.0.1:47810`. Solo se puede entrar desde tu equipo. Deja abierta la ventana de la consola mientras lo usas; para terminar, ciérrala. Si otro programa usa ese puerto, elige otro con `--port 47811`: el proyecto guardado no pasa de un puerto a otro.
+
+Para añadir los subtítulos al vídeo necesitas también [FFmpeg](https://ffmpeg.org/download.html) y, en Linux, [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell).
+
+El programa no lleva firma digital, así que Windows puede avisar de que no conoce al editor.
+
+### Usar desde el código
+
+Necesitas [Node.js](https://nodejs.org/) 22.12 o posterior.
 
 ```bash
 git clone https://github.com/croketworld/SubStudio.git
@@ -122,6 +138,7 @@ Las pruebas de navegador usan Microsoft Edge. Para otro, pon `chrome`, `chromium
 | `src/components` | Pantallas |
 | `src/i18n` | Textos en español e inglés |
 | `tests` | Pruebas |
+| `arranque`, `arranque.Tests` | Programa que abre la versión descargable y sus pruebas, en .NET 11: `dotnet test arranque.Tests` |
 
 Está hecho con React, TypeScript, Vite y Tailwind CSS.
 
@@ -158,7 +175,7 @@ It is for people who publish videos and have the transcript, but not a subtitle 
 
 **User manual in PDF:** [English](docs/SubStudio-manual-en.pdf) · [Spanish](docs/SubStudio-manual-es.pdf)
 
-[Screenshots](#en-screenshots) · [Features](#en-features) · [Installation](#en-installation) · [Usage](#en-usage) · [Testing](#en-testing) · [Limitations](#en-status) · [Licence](#en-licence)
+[Screenshots](#en-screenshots) · [Features](#en-features) · [Download](#en-installation) · [Usage](#en-usage) · [Testing](#en-testing) · [Limitations](#en-status) · [Licence](#en-licence)
 
 <a id="en-screenshots"></a>
 
@@ -194,12 +211,28 @@ FFmpeg script generator:
 
 <a id="en-installation"></a>
 
-### Requirements and installation
+### Download
 
-SubStudio runs on your computer, from the source code:
+The [downloads](https://github.com/croketworld/SubStudio/releases/latest) page has one file for Windows and one for Linux, both 64-bit (x64). There is nothing to install.
 
-- [Node.js](https://nodejs.org/) 22.12 or later.
-- To add the subtitles to your video: [FFmpeg](https://ffmpeg.org/download.html) and, on Linux, [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell).
+- **Windows:** extract `SubStudio-<version>-win-x64.zip` to a folder and open `SubStudio.exe`.
+- **Linux:** extract the file and run the program:
+
+```bash
+tar -xzf SubStudio-*-linux-x64.tar.gz
+cd SubStudio-*-linux-x64
+./SubStudio
+```
+
+Your browser opens with SubStudio at `http://127.0.0.1:47810`. It can only be reached from your computer. Keep the console window open while you use it; to finish, close it. If another program uses that port, choose another one with `--port 47811`: the saved project does not move from one port to another.
+
+To add the subtitles to the video you also need [FFmpeg](https://ffmpeg.org/download.html) and, on Linux, [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell).
+
+The program is not digitally signed, so Windows may warn that it does not know the publisher.
+
+### Use from the source code
+
+You need [Node.js](https://nodejs.org/) 22.12 or later.
 
 ```bash
 git clone https://github.com/croketworld/SubStudio.git
@@ -262,6 +295,7 @@ The browser tests use Microsoft Edge. For another one, set the `SUBSTUDIO_BROWSE
 | `src/components` | Screens |
 | `src/i18n` | Spanish and English text |
 | `tests` | Tests |
+| `arranque`, `arranque.Tests` | Program that opens the downloadable version and its tests, in .NET 11: `dotnet test arranque.Tests` |
 
 Built with React, TypeScript, Vite and Tailwind CSS.
 

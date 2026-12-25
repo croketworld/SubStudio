@@ -10,7 +10,26 @@ SubStudio convierte transcripciones copiadas de YouTube en subtítulos `.srt` en
 
 Funciona en el navegador. Ni tus textos ni tus vídeos salen de tu equipo. No traduce: necesita el texto de cada idioma.
 
-# Instalar
+# Descargar
+
+En la página de [descargas](https://github.com/croketworld/SubStudio/releases/latest) hay un archivo para Windows y otro para Linux, los dos de 64 bits (x64). No se instalan.
+
+- **Windows:** extrae `SubStudio-<versión>-win-x64.zip` en una carpeta y abre `SubStudio.exe`.
+- **Linux:** extrae el archivo y ejecuta el programa:
+
+```
+tar -xzf SubStudio-*-linux-x64.tar.gz
+cd SubStudio-*-linux-x64
+./SubStudio
+```
+
+Se abre tu navegador con SubStudio en `http://127.0.0.1:47810`. Solo se puede entrar desde tu equipo. Deja abierta la ventana de la consola mientras lo usas; para terminar, ciérrala. Si otro programa usa ese puerto, elige otro con `--port 47811`: el proyecto guardado no pasa de un puerto a otro.
+
+Para añadir los subtítulos al vídeo necesitas también [FFmpeg](https://ffmpeg.org/download.html) y, en Linux, [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell).
+
+El programa no lleva firma digital, así que Windows puede avisar de que no conoce al editor.
+
+## Usar desde el código
 
 Necesitas [Git](https://git-scm.com/downloads) y [Node.js](https://nodejs.org/) 22.12 o posterior. Abre una consola y escribe:
 
@@ -22,8 +41,6 @@ npm run dev
 ```
 
 Abre `http://localhost:3000` en el navegador. La consola tiene que seguir abierta mientras lo usas; para terminar, pulsa **Ctrl+C** en ella.
-
-Para añadir los subtítulos al vídeo necesitas también [FFmpeg](https://ffmpeg.org/download.html) y, en Linux, [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell).
 
 # Hacer unos subtítulos
 
