@@ -133,4 +133,4 @@ Your work is saved only in that browser, and it is a single project.
 
 # Uninstall
 
-Close the console and delete the `SubStudio` folder. To remove your saved work too, clear the data of `localhost` in the browser.
+Close the console and delete the `SubStudio` folder. To remove your saved work too, clear the data of `127.0.0.1` in the browser, or of `localhost` if you used it from the source code.

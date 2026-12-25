@@ -133,4 +133,4 @@ El trabajo se guarda solo en ese navegador, y es un único proyecto.
 
 # Desinstalar
 
-Cierra la consola y borra la carpeta `SubStudio`. Para quitar también el trabajo guardado, borra en el navegador los datos de `localhost`.
+Cierra la consola y borra la carpeta `SubStudio`. Para quitar también el trabajo guardado, borra en el navegador los datos de `127.0.0.1`, o de `localhost` si lo usabas desde el código.
