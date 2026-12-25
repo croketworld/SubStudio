@@ -16,6 +16,8 @@ SubStudio convierte transcripciones copiadas de YouTube en subtítulos `.srt` en
 
 Está pensado para quien publica vídeos y tiene la transcripción, pero no un archivo de subtítulos. Funciona en el navegador, también sin conexión: ni tus textos ni tus vídeos salen de tu equipo.
 
+**Manual de usuario en PDF:** [español](docs/SubStudio-manual-es.pdf) · [inglés](docs/SubStudio-manual-en.pdf)
+
 [Capturas](#es-capturas) · [Funciones](#es-funciones) · [Instalación](#es-instalacion) · [Uso](#es-uso) · [Pruebas](#es-pruebas) · [Límites](#es-estado) · [Licencia](#es-licencia)
 
 <a id="es-capturas"></a>
@@ -153,6 +155,8 @@ Las tipografías Plus Jakarta Sans y JetBrains Mono se distribuyen con la licenc
 SubStudio turns transcripts copied from YouTube into `.srt` subtitles in English and Spanish. You can correct them in a table, see how they will look and download a script that adds them to your video with FFmpeg.
 
 It is for people who publish videos and have the transcript, but not a subtitle file. It runs in the browser, even offline: neither your text nor your videos leave your computer.
+
+**User manual in PDF:** [English](docs/SubStudio-manual-en.pdf) · [Spanish](docs/SubStudio-manual-es.pdf)
 
 [Screenshots](#en-screenshots) · [Features](#en-features) · [Installation](#en-installation) · [Usage](#en-usage) · [Testing](#en-testing) · [Limitations](#en-status) · [Licence](#en-licence)
 
