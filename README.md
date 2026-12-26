@@ -138,7 +138,7 @@ Las pruebas de navegador usan Microsoft Edge. Para otro, pon `chrome`, `chromium
 | `src/components` | Pantallas |
 | `src/i18n` | Textos en español e inglés |
 | `tests` | Pruebas |
-| `arranque`, `arranque.Tests` | Programa que abre la versión descargable y sus pruebas, en .NET 11: `dotnet test arranque.Tests` |
+| `arranque`, `arranque.Tests` | Programa que abre la versión descargable y sus pruebas, en .NET 11: `dotnet test arranque.Tests`. Las que abren el navegador solo funcionan con `SUBSTUDIO_REAL=1`, en un equipo desechable; GitHub las pasa en cada cambio |
 
 Está hecho con React, TypeScript, Vite y Tailwind CSS.
 
@@ -295,7 +295,7 @@ The browser tests use Microsoft Edge. For another one, set the `SUBSTUDIO_BROWSE
 | `src/components` | Screens |
 | `src/i18n` | Spanish and English text |
 | `tests` | Tests |
-| `arranque`, `arranque.Tests` | Program that opens the downloadable version and its tests, in .NET 11: `dotnet test arranque.Tests` |
+| `arranque`, `arranque.Tests` | Program that opens the downloadable version and its tests, in .NET 11: `dotnet test arranque.Tests`. Those that open the browser only work with `SUBSTUDIO_REAL=1`, on a machine that you can throw away; GitHub runs them in every change |
 
 Built with React, TypeScript, Vite and Tailwind CSS.
 

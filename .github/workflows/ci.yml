@@ -1,0 +1,84 @@
+name: Build and Test
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [ master, dev, 'try/**' ]
+  pull_request:
+    branches: [ master, dev ]
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            other: webkit
+          - os: windows-latest
+            other: firefox
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      # actions/checkout cannot read repositories that use SHA-256.
+      - name: Get the code
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch --quiet --depth 1 origin "$GITHUB_REF"
+          git checkout --quiet FETCH_HEAD
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Install the packages
+        run: npm ci
+
+      - name: Check the types
+        run: npm run lint
+
+      - name: Build the app
+        run: npm run build
+
+      - name: Test the subtitle engine
+        run: npm test
+
+      - name: Install FFmpeg
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg --yes --no-progress; else sudo apt-get update -q && sudo apt-get install -yq ffmpeg; fi
+
+      - name: Test the scripts with a real video
+        run: npm run test:script
+
+      - name: Test the app in Edge
+        run: npm run test:e2e
+
+      - name: Test the app in ${{ matrix.other }}
+        env:
+          SUBSTUDIO_BROWSER: ${{ matrix.other }}
+        run: |
+          npx playwright-core install --with-deps ${{ matrix.other }}
+          npm run test:e2e
+
+      - name: Prepare the downloadable version
+        run: |
+          dotnet publish arranque --configuration Release --output listo
+          cp -r dist listo/web
+
+      - name: Test the launcher, which opens the real browser
+        env:
+          SUBSTUDIO_REAL: 1
+          SUBSTUDIO_APP: ${{ github.workspace }}/listo
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then screen=; else screen='xvfb-run --auto-servernum'; fi
+          $screen dotnet test arranque.Tests --configuration Release
