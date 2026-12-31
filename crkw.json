@@ -1,0 +1,23 @@
+{
+  "code": "substudio",
+  "name": "SubStudio",
+  "kind": "Tool",
+  "pricing": "FreeOpenSource",
+  "repository": "croketworld/SubStudio",
+  "versionFile": "arranque/SubStudio.csproj",
+  "logo": "src/assets/images/logo.jpg",
+  "guide": {
+    "es-ES": "docs/manual/es.md",
+    "en-GB": "docs/manual/en.md"
+  },
+  "texts": {
+    "es-ES": {
+      "tagline": "Convierte transcripciones de YouTube en subtítulos en español e inglés.",
+      "description": "Crea archivos `.srt` a partir de una transcripción copiada. Puedes corregirlos en una tabla, ver cómo quedan y descargar un script que los añade a tu vídeo con FFmpeg. Funciona en el navegador, también sin conexión: ni tu texto ni tus vídeos salen de tu equipo."
+    },
+    "en-GB": {
+      "tagline": "Turns YouTube transcripts into subtitles in English and Spanish.",
+      "description": "It creates `.srt` files from a copied transcript. You can correct them in a table, see how they will look and download a script that adds them to your video with FFmpeg. It runs in the browser, even offline: neither your text nor your videos leave your computer."
+    }
+  }
+}
